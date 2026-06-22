@@ -1,0 +1,9 @@
+{
+    "clang-format.executable": "/Users/maqi/.vscode/extensions/ms-vscode.cpptools-1.32.2-darwin-x64/LLVM/bin/clang-format",
+    "[objective-c]": {
+        "editor.defaultFormatter": "xaver.clang-format"
+    },
+    "[objective-cpp]": {
+        "editor.defaultFormatter": "xaver.clang-format"
+    }
+}
