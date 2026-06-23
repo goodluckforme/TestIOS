@@ -6,58 +6,121 @@
 //
 
 #import "ViewController.h"
-#import "DetailViewController.h"
+#import "ControlViewController.h"
 
 @interface ViewController ()
 
-/// 跳转到详情页的按钮
-@property (nonatomic, strong) UIButton *jumpButton;
+/// 全屏启动图片
+@property (nonatomic, strong) UIImageView *splashImageView;
+
+/// 倒计时标签
+@property (nonatomic, strong) UILabel *countdownLabel;
+
+/// 倒计时剩余秒数
+@property (nonatomic, assign) NSInteger countdown;
 
 @end
 
 @implementation ViewController
 
-/// 视图加载完成后的初始化
-///
-/// 设置页面标题、背景色，并初始化按钮控件。
+#pragma mark - Lifecycle
+
 - (void)viewDidLoad {
     [super viewDidLoad];
 
-    self.title = @"首页";
     self.view.backgroundColor = [UIColor whiteColor];
+    self.countdown = 3;
 
-    [self setupButton];
+    [self setupSplashImage];
+    [self setupCountdownLabel];
+    [self startCountdown];
 }
 
-/// 配置跳转按钮
-///
-/// 创建一个居中显示的"跳转到详情页"按钮。
-/// 点击触发 `jumpTapped` 方法，push 到 DetailViewController。
-- (void)setupButton {
-    self.jumpButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    self.jumpButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.jumpButton setTitle:@"跳转到详情页" forState:UIControlStateNormal];
-    self.jumpButton.titleLabel.font = [UIFont systemFontOfSize:20
-                                          weight:UIFontWeightMedium];
-    [self.jumpButton addTarget:self
-                        action:@selector(jumpTapped)
-              forControlEvents:UIControlEventTouchUpInside];
+#pragma mark - UI Setup
 
-    [self.view addSubview:self.jumpButton];
+/// 配置全屏启动图片
+- (void)setupSplashImage {
+    self.splashImageView = [[UIImageView alloc] init];
+    self.splashImageView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.splashImageView.contentMode = UIViewContentModeScaleAspectFit;
+    self.splashImageView.clipsToBounds = YES;
 
-    // Auto Layout — 按钮水平垂直居中
+    UIImage *image = [UIImage imageNamed:@"splash_logo"];
+    self.splashImageView.image = image;
+
+    [self.view addSubview:self.splashImageView];
+
     [NSLayoutConstraint activateConstraints:@[
-        [self.jumpButton.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
-        [self.jumpButton.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
+        [self.splashImageView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [self.splashImageView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [self.splashImageView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [self.splashImageView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
     ]];
 }
 
-/// 点击"跳转到详情页"按钮的响应方法
-///
-/// 创建 DetailViewController 实例并推入导航栈。
-- (void)jumpTapped {
-    DetailViewController *detailVC = [[DetailViewController alloc] init];
-    [self.navigationController pushViewController:detailVC animated:YES];
+/// 配置倒计时标签
+- (void)setupCountdownLabel {
+    self.countdownLabel = [[UILabel alloc] init];
+    self.countdownLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    self.countdownLabel.text = @"3";
+    self.countdownLabel.font = [UIFont systemFontOfSize:64 weight:UIFontWeightBold];
+    self.countdownLabel.textColor = [UIColor whiteColor];
+    self.countdownLabel.textAlignment = NSTextAlignmentCenter;
+    self.countdownLabel.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.4];
+    self.countdownLabel.layer.cornerRadius = 40;
+    self.countdownLabel.clipsToBounds = YES;
+
+    [self.view addSubview:self.countdownLabel];
+
+    // 倒计时放在屏幕右上角
+    [NSLayoutConstraint activateConstraints:@[
+        [self.countdownLabel.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [self.countdownLabel.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor
+                                                       constant:-60],
+        [self.countdownLabel.widthAnchor constraintEqualToConstant:80],
+        [self.countdownLabel.heightAnchor constraintEqualToConstant:80],
+    ]];
+}
+
+#pragma mark - Countdown
+
+/// 启动 3 秒倒计时
+- (void)startCountdown {
+    [NSTimer scheduledTimerWithTimeInterval:1.0
+                                     target:self
+                                   selector:@selector(countdownTick:)
+                                   userInfo:nil
+                                    repeats:YES];
+}
+
+/// 每秒触发一次，更新倒计时数字，归零后跳转
+- (void)countdownTick:(NSTimer *)timer {
+    self.countdown--;
+
+    if (self.countdown > 0) {
+        // 更新数字 + 弹跳动画
+        self.countdownLabel.text = [NSString stringWithFormat:@"%ld", (long)self.countdown];
+        self.countdownLabel.transform = CGAffineTransformMakeScale(1.3, 1.3);
+        [UIView animateWithDuration:0.3 animations:^{
+            self.countdownLabel.transform = CGAffineTransformIdentity;
+        }];
+    } else {
+        // 倒计时结束，停止定时器，跳转到控制页面
+        [timer invalidate];
+        [self jumpToControl];
+    }
+}
+
+/// 跳转到遥控赛车控制页面
+- (void)jumpToControl {
+    ControlViewController *controlVC = [[ControlViewController alloc] init];
+    // 隐藏导航栏回退按钮，让控制页面全屏展示
+    self.navigationItem.backBarButtonItem = [[UIBarButtonItem alloc]
+                                              initWithTitle:@""
+                                                      style:UIBarButtonItemStylePlain
+                                                     target:nil
+                                                     action:nil];
+    [self.navigationController pushViewController:controlVC animated:YES];
 }
 
 @end

@@ -9,6 +9,8 @@
 		<key>UIColorName</key>
 		<string>SystemBackgroundColor</string>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>用于通过 UDP 发送摇杆控制指令到赛车</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

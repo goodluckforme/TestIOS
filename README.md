@@ -28,7 +28,8 @@ Test/
 │   ├── Info.plist                # App 配置（启动屏、场景配置等）
 │   ├── AppDelegate.{h,m}         # 应用代理 — 生命周期管理
 │   ├── SceneDelegate.{h,m}       # 场景代理 — 窗口初始化 & 导航根控制器
-│   ├── ViewController.{h,m}      # 首页 — 入口页面，导航到详情页
+│   ├── ViewController.{h,m}      # 启动页 — 全屏 Logo + 3秒倒计时
+│   ├── ControlViewController.{h,m}# 控制页 — 标题 + 背景图
 │   └── DetailViewController.{h,m}# 详情页 — 图片 + 列表展示
 ├── build_and_run.sh              # 一键编译 & 安装到真机脚本
 ├── device-setup.md               # 真机调试 & 安装指南
@@ -173,5 +174,28 @@ xcodebuild build -target Test -configuration Debug \
 - [build_and_run.sh](./build_and_run.sh) — 一键编译安装脚本
 
 ---
+
+## 使用方法
+```bash
+./build_and_run.sh 
+```
+
+```bash
+# log stream
+log stream --predicate 'message contains "[摇杆]" or message contains "[灯光]" or message contains "[UDP]"'
+
+```
+```bash
+ifconfig | grep "inet " | grep -v 127.0.0.1
+```
+
+
+---
+
+## 更新日志
+
+### 2026-06-16
+
+*项目创建*
 
 *项目创建于 2026-06-16 · 作者 maqi*

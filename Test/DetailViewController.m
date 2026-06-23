@@ -30,16 +30,6 @@
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor whiteColor];
-    self.title = @"详情页";
-
-    // 初始化 20 行模拟数据
-    self.items = @[
-        @"第 1 行",  @"第 2 行",  @"第 3 行",  @"第 4 行",  @"第 5 行",
-        @"第 6 行",  @"第 7 行",  @"第 8 行",  @"第 9 行",  @"第 10 行",
-        @"第 11 行", @"第 12 行", @"第 13 行", @"第 14 行", @"第 15 行",
-        @"第 16 行", @"第 17 行", @"第 18 行", @"第 19 行", @"第 20 行"
-    ];
-
     [self setupImageView];
     [self setupTableView];
 }
